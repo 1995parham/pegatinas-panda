@@ -5,7 +5,8 @@ _Pegatinas_ is Spanish for stickers. This repository keeps the files of my Teleg
 ## Contents
 
 - `stickers/` holds the 38 stickers, in the order of the pack, as 512 px `.webp` files.
-- `pack.json` gives the pack's title and short name, and the emoji of each sticker.
+- `pack.json` gives the pack's title and short name, and the emoji of each sticker. It is the source of truth.
+- `sync.py` writes the gallery below from `pack.json`, and with `--telegram` adds the stickers the pack on Telegram lacks.
 
 ## Build the Pack Again
 
@@ -15,6 +16,7 @@ _Pegatinas_ is Spanish for stickers. This repository keeps the files of my Teleg
 
 ## The Stickers
 
+<!-- gallery -->
 <table>
 <tr><td align="center"><img src="stickers/01.webp" width="128" alt="🤔"><br>01 🤔</td><td align="center"><img src="stickers/02.webp" width="128" alt="☹"><br>02 ☹</td><td align="center"><img src="stickers/03.webp" width="128" alt="😨"><br>03 😨</td><td align="center"><img src="stickers/04.webp" width="128" alt="😴"><br>04 😴</td><td align="center"><img src="stickers/05.webp" width="128" alt="💧"><br>05 💧</td><td align="center"><img src="stickers/06.webp" width="128" alt="😛"><br>06 😛</td></tr>
 <tr><td align="center"><img src="stickers/07.webp" width="128" alt="😍"><br>07 😍</td><td align="center"><img src="stickers/08.webp" width="128" alt="🥋"><br>08 🥋</td><td align="center"><img src="stickers/09.webp" width="128" alt="😌"><br>09 😌</td><td align="center"><img src="stickers/10.webp" width="128" alt="💻"><br>10 💻</td><td align="center"><img src="stickers/11.webp" width="128" alt="😎"><br>11 😎</td><td align="center"><img src="stickers/12.webp" width="128" alt="😎"><br>12 😎</td></tr>
@@ -24,6 +26,7 @@ _Pegatinas_ is Spanish for stickers. This repository keeps the files of my Teleg
 <tr><td align="center"><img src="stickers/31.webp" width="128" alt="🇨🇳"><br>31 🇨🇳</td><td align="center"><img src="stickers/32.webp" width="128" alt="🐻"><br>32 🐻</td><td align="center"><img src="stickers/33.webp" width="128" alt="👚"><br>33 👚</td><td align="center"><img src="stickers/34.webp" width="128" alt="😱"><br>34 😱</td><td align="center"><img src="stickers/35.webp" width="128" alt="😭😢"><br>35 😭😢</td><td align="center"><img src="stickers/36.webp" width="128" alt="🚿"><br>36 🚿</td></tr>
 <tr><td align="center"><img src="stickers/37.webp" width="128" alt="👸"><br>37 👸</td><td align="center"><img src="stickers/38.webp" width="128" alt="👮🚓🚔👮‍♀👮‍♂🚨"><br>38 👮🚓🚔👮‍♀👮‍♂🚨</td></tr>
 </table>
+<!-- /gallery -->
 
 ## Credits
 
