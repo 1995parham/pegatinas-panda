@@ -53,10 +53,10 @@ async def sync_telegram(pack: dict, account: str, yes: bool) -> None:
     if not lib:
         sys.exit("set ELBOT_LIB to the folder that holds topoli_user.py")
     sys.path.insert(0, lib)
-    import topoli_user as t  # noqa: PLC0415
-    from telethon.tl.functions.messages import GetStickerSetRequest, UploadMediaRequest  # noqa: PLC0415
-    from telethon.tl.functions.stickers import AddStickerToSetRequest  # noqa: PLC0415
-    from telethon.tl.types import (  # noqa: PLC0415
+    import topoli_user as t
+    from telethon.tl.functions.messages import GetStickerSetRequest, UploadMediaRequest
+    from telethon.tl.functions.stickers import AddStickerToSetRequest
+    from telethon.tl.types import (
         DocumentAttributeFilename,
         DocumentAttributeSticker,
         InputDocument,
