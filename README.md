@@ -1,6 +1,6 @@
 # Pegatinas Panda
 
-_Pegatinas_ is Spanish for stickers. This repository keeps the files of my Telegram sticker pack **Pandabear**, so the pack can be built again on any account. The pack is at <https://t.me/addstickers/PegatinasPanda>, on my Spain account. It started on my Iranian account as <https://t.me/addstickers/Pandabear29>, and that pack still exists.
+_Pegatinas_ is Spanish for stickers. This repository keeps the files of my Telegram sticker pack **Pandabear**, so the pack can be built again on any account. The pack is at <https://t.me/addstickers/PegatinasPanda>, on my second account. It started on my first account as <https://t.me/addstickers/Pandabear29>, and that pack still exists.
 
 ## Contents
 
