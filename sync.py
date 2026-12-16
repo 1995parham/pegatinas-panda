@@ -1,17 +1,20 @@
 #!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.14"
-# dependencies = ["telethon>=1.41", "python-socks[asyncio]>=2.4", "qrcode>=8.0"]
+# dependencies = ["telethon>=1.41", "python-socks[asyncio]>=2.4", "qrcode>=8.0", "pillow>=12.0"]
 # ///
 """Keep the README and the Telegram pack in step with pack.json.
 
     ./sync.py                       rewrite the gallery in README.md
-    ./sync.py --telegram ACCOUNT    also show which stickers the pack lacks
-    ./sync.py --telegram ACCOUNT --yes   and add them to the pack
+    ./sync.py --telegram ACCOUNT    also compare the pack with pack.json
+    ./sync.py --telegram ACCOUNT --yes   and add the stickers the pack lacks
 
-pack.json is the source of truth. New stickers are only ever appended: the
-script adds the entries past the pack's current count, in order, and never
-removes or reorders a sticker on Telegram. ACCOUNT is an ELBoT account name;
+pack.json is the source of truth. The script compares each sticker on Telegram
+with the entry at the same place in pack.json, by its picture and its emojis.
+If any of them differs, or the pack has more stickers than pack.json, it lists
+the differences and stops: fix them by hand first. Otherwise it appends the
+entries past the pack's end, in order. It never removes or reorders a sticker
+on Telegram. ACCOUNT is an ELBoT account name;
 ELBOT_LIB must point at the folder that holds ELBoT's topoli_user.py and keys.
 """
 
@@ -20,11 +23,30 @@ import asyncio
 import json
 import os
 import sys
+from io import BytesIO
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 START, END = "<!-- gallery -->", "<!-- /gallery -->"
 PER_ROW = 6
+# Telegram encodes each sticker again, so pictures are compared by an average
+# hash of 16 × 16 bits; the same picture differs by a few bits at most.
+HASH_SIDE, HASH_LIMIT = 16, 20
+
+
+def average_hash(data: bytes | Path) -> list[bool]:
+    image = Image.open(BytesIO(data) if isinstance(data, bytes) else data).convert("RGBA")
+    flat = Image.new("RGBA", image.size, "white")
+    flat.alpha_composite(image)
+    pixels = list(flat.convert("L").resize((HASH_SIDE, HASH_SIDE), Image.Resampling.LANCZOS).get_flattened_data())
+    mean = sum(pixels) / len(pixels)
+    return [p > mean for p in pixels]
+
+
+def same_emojis(live: list[str], wanted: str) -> bool:
+    return all(e in wanted for e in live) and sum(map(len, live)) == len(wanted)
 
 
 def gallery(stickers: list[dict]) -> str:
@@ -73,11 +95,28 @@ async def sync_telegram(pack: dict, account: str, yes: bool) -> None:
     try:
         ref = InputStickerSetShortName(pack["short_name"])
         live = await cli(GetStickerSetRequest(ref, hash=0))
-        have = live.set.count
-        missing = pack["stickers"][have:]
+        have = len(live.documents)
         print(f"{pack['short_name']}: {have} on Telegram, {len(pack['stickers'])} in pack.json")
-        if have > len(pack["stickers"]):
-            sys.exit("the pack has more stickers than pack.json: add them to pack.json first")
+        emojis: dict[int, list[str]] = {}
+        for p in live.packs:
+            for doc_id in p.documents:
+                emojis.setdefault(doc_id, []).append(p.emoticon)
+        drift = []
+        for i, doc in enumerate(live.documents):
+            got = emojis.get(doc.id, [])
+            if i >= len(pack["stickers"]):
+                drift.append(f"  {i + 1:02d}: on Telegram ({''.join(got)}) but not in pack.json")
+                continue
+            s = pack["stickers"][i]
+            bits = sum(a != b for a, b in zip(average_hash(await cli.download_media(doc, file=bytes)), average_hash(ROOT / s["file"])))
+            if bits > HASH_LIMIT:
+                drift.append(f"  {i + 1:02d}: the picture on Telegram is not {s['file']}")
+            if not same_emojis(got, s["emoji"]):
+                drift.append(f"  {i + 1:02d}: emojis {''.join(got)} on Telegram, {s['emoji']} in pack.json")
+        if drift:
+            print("the pack differs from pack.json:", *drift, sep="\n")
+            sys.exit("fix the differences first; nothing was added")
+        missing = pack["stickers"][have:]
         for s in missing:
             print(f"  to add: {s['file']} {s['emoji']}")
         if not missing or not yes:
